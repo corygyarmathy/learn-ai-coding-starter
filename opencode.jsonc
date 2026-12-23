@@ -5,6 +5,7 @@
     { "action": "shell", "resource": "bootdev run *", "effect": "allow" },
     { "action": "run_slop", "resource": "*", "effect": "allow" },
     { "action": "subagent", "resource": "explore", "effect": "deny" },
+    { "action": "read", "resource": "*.env", "effect": "deny" },
   ],
   "watcher": {
     "ignore": ["logs/**"],
