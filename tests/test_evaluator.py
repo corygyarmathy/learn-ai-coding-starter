@@ -74,6 +74,66 @@ hallucinate(x)✨"""
     assert run(source) == "2\n"
 
 
+def test_loadbearing_declares_an_immutable_value():
+    source = """loadbearing ANSWER = 42✨
+hallucinate(ANSWER)✨"""
+    assert run(source) == "42\n"
+
+
+def test_loadbearing_shadows_an_outer_binding():
+    source = """slop limit = 10✨
+{
+    loadbearing limit = 5✨
+    hallucinate(limit)✨
+}
+hallucinate(limit)✨"""
+    assert run(source) == "5\n10\n"
+
+
+def test_slop_shadows_an_outer_loadbearing_binding():
+    source = """loadbearing limit = 10✨
+{
+    slop limit = 5✨
+    limit = limit + 1✨
+    hallucinate(limit)✨
+}
+hallucinate(limit)✨"""
+    assert run(source) == "6\n10\n"
+
+
+def test_loadbearing_initializer_can_read_outer_binding():
+    source = """slop value = 1✨
+{
+    loadbearing value = value + 1✨
+    hallucinate(value)✨
+}
+hallucinate(value)✨"""
+    assert run(source) == "2\n1\n"
+
+
+def test_loadbearing_is_reinitialized_each_loop_iteration():
+    source = """slop total = 0✨
+slop i = 0✨
+ralph i < 3 {
+    loadbearing step = i + 1✨
+    total = total + step✨
+    i = i + 1✨
+}
+hallucinate(total)✨"""
+    assert run(source) == "6\n"
+
+
+def test_loadbearing_assignment_resolves_to_nearest_binding():
+    source = """slop value = 1✨
+{
+    loadbearing value = 2✨
+    value = 3✨
+}"""
+    assert fails(source) == (
+        "SlopLang runtime error at line 4: cannot assign to loadbearing 'value'"
+    )
+
+
 def test_loop_body_is_a_fresh_scope_each_iteration():
     source = """slop i = 0✨
 ralph i < 3 {
