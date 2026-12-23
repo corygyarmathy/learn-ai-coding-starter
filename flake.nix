@@ -27,6 +27,7 @@
             python3Packages.pytest
             ruff
             ty
+            bun
 
             opencode
 
