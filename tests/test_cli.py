@@ -34,3 +34,42 @@ def test_missing_file_and_usage():
     missing = run_cli(str(ROOT / "nope.slop"))
     assert missing.returncode == 2
     assert "could not read" in missing.stderr
+
+
+def test_check_accepts_valid_syntax_without_running(tmp_path: Path):
+    program = tmp_path / "runtime_error.slop"
+    program.write_text("hallucinate(missing)✨\n", encoding="utf-8")
+    completed = run_cli("--check", str(program))
+    assert completed.returncode == 0
+    assert completed.stdout == ""
+    assert completed.stderr == ""
+
+
+def test_check_reports_syntax_error_without_running(tmp_path: Path):
+    program = tmp_path / "syntax_error.slop"
+    program.write_text("hallucinate(“before”)✨\nslop x = ✨\n", encoding="utf-8")
+    completed = run_cli(str(program), "--check")
+    assert completed.returncode == 1
+    assert completed.stdout == ""
+    assert completed.stderr == (
+        "SlopLang syntax error at line 2: expected an expression, found '✨'\n"
+    )
+
+
+def test_check_reports_lexical_error(tmp_path: Path):
+    program = tmp_path / "lexical_error.slop"
+    program.write_text('hallucinate("straight")✨\n', encoding="utf-8")
+    completed = run_cli("--check", str(program))
+    assert completed.returncode == 1
+    assert completed.stdout == ""
+    assert completed.stderr == (
+        "SlopLang lexical error at line 1: "
+        "straight quotes are not supported, use “ and ” for strings\n"
+    )
+
+
+def test_check_all_examples():
+    for path in sorted((ROOT / "examples").glob("*.slop")):
+        completed = run_cli("--check", str(path))
+        assert completed.returncode == 0, completed.stderr
+        assert completed.stdout == ""

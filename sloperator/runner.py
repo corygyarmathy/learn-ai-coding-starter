@@ -18,13 +18,24 @@ class RunResult:
     exit_code: int
 
 
-def run_program(source: str, out: TextIO) -> SlopError | None:
+def _parse_program(source: str):
     if sys.getrecursionlimit() < PYTHON_RECURSION_LIMIT:
         sys.setrecursionlimit(PYTHON_RECURSION_LIMIT)
+    return parse(tokenize(source))
+
+
+def run_program(source: str, out: TextIO) -> SlopError | None:
     try:
-        tokens = tokenize(source)
-        program = parse(tokens)
+        program = _parse_program(source)
         Interpreter(out).run(program)
+    except SlopError as error:
+        return error
+    return None
+
+
+def check_program(source: str) -> SlopError | None:
+    try:
+        _parse_program(source)
     except SlopError as error:
         return error
     return None
