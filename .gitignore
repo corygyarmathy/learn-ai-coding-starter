@@ -5,3 +5,4 @@ __pycache__/
 .out
 .direnv/
 node_modules/
+logs/
