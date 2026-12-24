@@ -23,6 +23,7 @@ Run from the repo root with `uv`:
 
 ```bash
 uv run pytest
+uv run pytest tests/test_comparisons.py
 uv run ruff format --check
 uv run ruff check
 uv run ty check
