@@ -96,6 +96,7 @@ def test_function_declaration():
         ("clanker f(a, a) { }", 1, "duplicate parameter name, found 'a'"),
         ("clanker f() { ship✨ }", 1, "expected an expression, found '✨'"),
         ("slop x = 1", 1, "expected ✨ after variable declaration, but reached end of file"),
+        ("slop 2score = 1✨", 1, "expected a variable name after 'slop', found '2'"),
         ("slop x✨", 1, "expected '=' after variable name, an initializer is required, found '✨'"),
         (
             "loadbearing x✨",

@@ -56,6 +56,16 @@ def test_equality_never_coerces(expression: str, expected: str):
     assert run(source) == f"{expected}\n"
 
 
+def test_identifiers_may_contain_digits_after_the_first_character():
+    source = """slop score2 = 40✨
+clanker add1(base1, increment2) {
+    ship base1 + increment2✨
+}
+score2 = add1(score2, 2)✨
+hallucinate(score2)✨"""
+    assert run(source) == "42\n"
+
+
 def test_short_circuit_skips_right_operand():
     assert run("hallucinate(❌ && 1 / 0 == 0)✨\nhallucinate(✅ || 1 / 0 == 0)✨") == "❌\n✅\n"
 
