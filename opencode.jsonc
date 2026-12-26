@@ -22,6 +22,17 @@
         "type": "remote",
         "url": "https://mcp.context7.com/mcp"
       },
+      "playwright": {
+        "type": "local",
+        "command": [
+          "bunx",
+          "--bun",
+          "@playwright/mcp@0.0.80",
+          "--isolated",
+          "--browser",
+          "chrome"
+        ]
+      },
       "celesketch": {
         "type": "remote",
         "url": "https://www.celesketch.com/mcp",
