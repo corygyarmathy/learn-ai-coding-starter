@@ -31,6 +31,18 @@
           "--isolated",
           "--browser",
           "chrome"
+        ],
+        "disabled": true
+      },
+      "chrome-devtools": {
+        "type": "local",
+        "command": [
+          "bunx",
+          "--bun",
+          "chrome-devtools-mcp@latest",
+          "--isolated",
+          "--executablePath",
+          "/etc/profiles/per-user/coryg/bin/google-chrome"
         ]
       },
       "celesketch": {
