@@ -23,7 +23,7 @@ slop count = 0✨
 
 ralph count < MAX {
     hallucinate(describe(count))✨
-    count = count + 1✨
+    count += 1✨
 }
 ```
 
@@ -76,13 +76,13 @@ No implicit conversions.
 ```slop
 slop score = 10✨
 loadbearing LIMIT = 100✨
-score = score + 5✨
-score = score + 1✨
+score += 5✨
+score += 1✨
 ```
 
 A `loadbearing` binding cannot be reassigned. Attempting to assign one is a runtime error: `cannot assign to loadbearing 'LIMIT'`.
 
-Assignment is a statement, not an expression: `name = expression✨`. It updates the nearest existing mutable variable. Reading or assigning an undefined name is a runtime error. A `slop` declaration may shadow an outer `loadbearing` binding, and a `loadbearing` declaration may shadow any outer binding.
+Assignment is a statement, not an expression: `name = expression✨` or `name += expression✨`. Plain assignment updates the nearest existing mutable variable. Compound assignment reads that variable, performs the same addition or string concatenation as `+` with the expression, then stores the result back into the same variable. Reading or assigning an undefined name is a runtime error. A `slop` declaration may shadow an outer `loadbearing` binding, and a `loadbearing` declaration may shadow any outer binding.
 
 Every brace block is a lexical scope. Assignment searches the current scope, then each enclosing scope, and stops at the first binding it finds. If that binding is a `loadbearing` variable, the assignment is rejected even when an outer mutable variable has the same name.
 
@@ -133,7 +133,7 @@ hallucinate()✨                    — (blank line)
 
 ## Operators
 
-`+` adds numbers or concatenates strings. `-`, `*`, `/` accept only numbers; division truncates toward zero (`-7 / 2` is `-3`, not floor division's `-4`) and division by zero is a runtime error. `<`, `<=`, `>`, `>=` compare numbers. `==`, `!=` compare any values; different types are unequal, and functions are equal only to themselves. `&&` and `||` require booleans and short-circuit. Unary `-` negates a number. Unary `!` requires a boolean and negates it; `!!` flips it back. Applying `!` to a non-boolean is a runtime error.
+`+` adds numbers or concatenates strings. `+=` uses the same addition or string concatenation and assigns the result back to the variable. `-`, `*`, `/` accept only numbers; division truncates toward zero (`-7 / 2` is `-3`, not floor division's `-4`) and division by zero is a runtime error. `<`, `<=`, `>`, `>=` compare numbers. `==`, `!=` compare any values; different types are unequal, and functions are equal only to themselves. `&&` and `||` require booleans and short-circuit. Unary `-` negates a number. Unary `!` requires a boolean and negates it; `!!` flips it back. Applying `!` to a non-boolean is a runtime error.
 
 Precedence, lowest to highest:
 
@@ -161,7 +161,7 @@ variableDecl   -> ( "slop" | "loadbearing" ) IDENTIFIER "=" expression "✨" ;
 
 statement      -> assignStmt | ifStmt | loopStmt | returnStmt
                 | block | expressionStmt ;
-assignStmt     -> IDENTIFIER "=" expression "✨" ;
+assignStmt     -> IDENTIFIER ( "=" | "+=" ) expression "✨" ;
 ifStmt         -> "vibe" expression block ( "nah" block )? ;
 loopStmt       -> "ralph" expression block ;
 returnStmt     -> "ship" expression "✨" ;

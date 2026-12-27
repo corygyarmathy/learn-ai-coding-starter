@@ -110,7 +110,7 @@ def test_slop_shadows_an_outer_loadbearing_binding():
     source = """loadbearing limit = 10✨
 {
     slop limit = 5✨
-    limit = limit + 1✨
+    limit += 1✨
     hallucinate(limit)✨
 }
 hallucinate(limit)✨"""
@@ -132,8 +132,8 @@ def test_loadbearing_is_reinitialized_each_loop_iteration():
 slop i = 0✨
 ralph i < 3 {
     loadbearing step = i + 1✨
-    total = total + step✨
-    i = i + 1✨
+    total += step✨
+    i += 1✨
 }
 hallucinate(total)✨"""
     assert run(source) == "6\n"
@@ -154,7 +154,7 @@ def test_loop_body_is_a_fresh_scope_each_iteration():
     source = """slop i = 0✨
 ralph i < 3 {
     slop j = i * 10✨
-    i = i + 1✨
+    i += 1✨
 }
 hallucinate(i)✨"""
     assert run(source) == "3\n"
@@ -164,7 +164,7 @@ def test_function_locals_do_not_leak_and_globals_are_visible():
     source = """slop total = 0✨
 clanker add(n) {
     slop doubled = n * 2✨
-    total = total + doubled✨
+    total += doubled✨
 }
 add(5)✨
 hallucinate(total)✨
@@ -177,7 +177,7 @@ hallucinate(doubled)✨"""
 def test_parameters_are_local_and_mutable():
     source = """slop n = 1✨
 clanker bump(n) {
-    n = n + 100✨
+    n += 100✨
     ship n✨
 }
 hallucinate(bump(5))✨
@@ -192,7 +192,7 @@ def test_ship_unwinds_nested_blocks_and_loops():
         vibe i == 3 {
             ship i✨
         }
-        i = i + 1✨
+        i += 1✨
     }
 }
 hallucinate(find())✨"""
@@ -292,7 +292,7 @@ def test_numbers_are_arbitrary_precision():
 slop i = 0✨
 ralph i < 100 {
     n = n * 2✨
-    i = i + 1✨
+    i += 1✨
 }
 hallucinate(n)✨"""
     assert run(source) == "1267650600228229401496703205376\n"
